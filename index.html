@@ -123,19 +123,27 @@ dialog{border:0;border-radius:12px;padding:32px;width:min(560px,100% - 32px);max
 .bcl{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}.bcl li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid #e3e3e3;border-radius:12px;padding:10px 12px;background:#fff}.bcl li.on{border-color:#ff9f0a;background:#fff8ec}.bcl .bn{font-weight:700;color:#999;text-align:center}.bcl b{display:block}.bcl div>span{font-size:13px;color:#666}.bctl{display:flex;gap:4px}.bctl button{min-width:36px;padding:6px 8px}.bctl .star[aria-pressed=true]{background:#ff9f0a;border-color:#ff9f0a;color:#fff}.bcl em{font-style:normal;color:#ff9f0a;font-size:18px}.bmini{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px}.vt{font-size:15px;margin:14px 0 6px}.vt .s{font-weight:400;margin-left:6px}h3.sm{font-size:15px;margin:12px 0 4px}.pend{background:#fff4ef;border:1px solid #ffd2c2;border-radius:10px;padding:12px 14px}@media(max-width:600px){.bcl li{grid-template-columns:22px minmax(0,1fr)}.bctl{grid-column:2}}
 .pic.ph img:only-child{grid-column:1/-1;height:260px}.pic.ph img[alt*='토스 로고']{object-fit:contain;background:#f2f3f5}
 /* 지금 해야 할 것 강조: 실행 버튼, 비어 있는 칸, 아직 고르지 않은 선택지, 지금 할 일 안내 */
-.b{background:#0284c7}.b:hover:not(:disabled){background:#0369a1}.learn .b{background:#0284c7;color:#fff}
+.b{background:var(--nv)}.b:hover:not(:disabled){background:#123aaf}.learn .b{background:var(--nv);color:#fff}
 .b:disabled{background:#e4e6ea;color:#8a909a}
-#next:not(:disabled){background:#0284c7;animation:nudge 2s ease-in-out infinite}
-@keyframes nudge{0%,100%{box-shadow:0 4px 14px rgba(2,132,199,.3),0 0 0 0 rgba(2,132,199,.45)}50%{box-shadow:0 4px 14px rgba(2,132,199,.3),0 0 0 8px rgba(2,132,199,0)}}
-#app textarea:not(.opt):placeholder-shown,#app input:not(.opt):placeholder-shown{border:2px solid var(--sky);background:#f0faff;box-shadow:0 0 0 4px rgba(0,166,244,.12)}
-#app textarea:focus,#app input:focus{outline:none;border-color:#0284c7;background:#fff;box-shadow:0 0 0 4px rgba(2,132,199,.25)}
-#app .seg:not(:has([aria-pressed=true])):not(:has(button:disabled)),#app .ab4:not(:has([aria-pressed=true])){outline:2px dashed var(--sky);outline-offset:4px;border-radius:12px;background:#f0faff}
-#app a.must:not(.done){border:2px solid var(--amber)!important;background:#fff8ec!important;color:#8a4b00!important;font-weight:700}
+#next.ready{animation:nudge 2s ease-in-out infinite}
+@keyframes nudge{0%,100%{box-shadow:0 4px 14px rgba(24,73,214,.3),0 0 0 0 rgba(24,73,214,.45)}50%{box-shadow:0 4px 14px rgba(24,73,214,.3),0 0 0 8px rgba(24,73,214,0)}}
+#app textarea.tdn,#app input.tdn{border:2px solid var(--nv);background:#eef3ff;box-shadow:0 0 0 4px rgba(24,73,214,.12)}
+#app textarea:focus,#app input:focus{outline:none;border-color:var(--nv);background:#fff;box-shadow:0 0 0 4px rgba(24,73,214,.25)}
+#app .seg.tdn,#app .ab4.tdn,#app .sort>div.tdn{outline:2px dashed var(--nv);outline-offset:4px;border-radius:12px;background:#eef3ff}
+#app a.must.tdn{border:2px solid var(--amber)!important;background:#fff8ec!important;color:#8a4b00!important;font-weight:700}
 #hint.todo{display:inline-flex;align-items:center;gap:8px;background:#fff4e0;color:#8a4b00;font-weight:700;border:1px solid #ffd08a;border-radius:999px;padding:8px 14px;cursor:pointer;font-size:14px}
 #hint.todo:before{content:'지금 할 일';background:var(--amber);color:#fff;border-radius:999px;padding:1px 8px;font-size:12px}
 #hint.todo:hover{background:#ffe9c4}
 .flash{animation:flash 1.2s ease-out 1}@keyframes flash{0%{box-shadow:0 0 0 8px rgba(255,159,10,.55)}100%{box-shadow:0 0 0 0 rgba(255,159,10,0)}}
-@media (prefers-reduced-motion:reduce){#next:not(:disabled),.flash{animation:none}}
+@media (prefers-reduced-motion:reduce){#next.ready,.flash{animation:none}}
+:root{--nv:#1849d6;--nvd:#0f2f8f;--nvt:#e6edff}
+.b,.learn .b{background:var(--nv);color:#fff}
+.o[aria-pressed=true],.score button[aria-pressed=true],.chat .me,.cases span,.pro .on,.sum i,.hist .top{background:var(--nv)}
+.seg [aria-pressed=true],.sort .seg [aria-pressed=true]:hover{background:var(--nvt);color:var(--nvd);box-shadow:inset 0 0 0 2px var(--nv)}
+.opt[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--nv)}
+header .l[aria-current]{box-shadow:inset 0 -2px var(--nv);color:var(--nvd)}
+.sub [aria-current],.ltabs [aria-selected=true]{color:var(--nvd);border-color:var(--nv)}
+.rail button[aria-current],.rail ul [aria-current]{color:var(--nvd);background:linear-gradient(var(--nv),var(--nv)) left/2px 100% no-repeat}
 </style>
 </head><body>
 <header id="top"></header>
@@ -439,9 +447,11 @@ function flow(){const x=X(),o=solo(),w=D().noun,g=(n,t,...a)=>({n,t,s:a});
 // 지금 화면의 [단계 순서, 단계 안 순서]
 const here=f=>{const p=view==='learn'?X().lp:view==='common'&&X().sent?1:0,a=f.findIndex(g=>g.s.some(q=>q[0]===view));return[a,a<0?-1:f[a].s.findIndex(q=>q[0]===view&&q[1]===p)]};
 const short=t=>t.split(':')[0];
-function gate(){const i=sixN(view);if(!i)return;const m=need(i),n=$('#next'),h=$('#hint');if(n)n.disabled=!!m;if(h){h.textContent=m||(i===1?'':'자동 저장됨');h.classList.toggle('todo',!!m);h.title=m?'눌러서 작성할 곳으로 이동':''}}
+function gate(){const i=sixN(view);if(!i)return;const m=need(i),n=$('#next'),h=$('#hint');if(n)n.disabled=!!m;if(h){h.textContent=m||(i===1?'':'자동 저장됨');h.classList.toggle('todo',!!m);h.title=m?'눌러서 작성할 곳으로 이동':''}markNow()}
 const TODO='#app a.must:not(.done),#app textarea:not(.opt):placeholder-shown,#app input:not(.opt):placeholder-shown,#app .seg:not(:has([aria-pressed=true])):not(:has(button:disabled)),#app .ab4:not(:has([aria-pressed=true]))';
-function goTodo(){const e=document.querySelector(TODO);if(!e)return;e.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});e.classList.remove('flash');void e.offsetWidth;e.classList.add('flash');(e.matches('input,textarea')?e:e.querySelector('button'))?.focus({preventScroll:true})}
+function markNow(){document.querySelectorAll('#app .tdn').forEach(e=>e.classList.remove('tdn'));const e=document.querySelector(TODO),n=$('#next');if(e)e.classList.add('tdn');if(n)n.classList.toggle('ready',!n.disabled&&!e)}
+document.addEventListener('input',()=>setTimeout(markNow));document.addEventListener('click',()=>setTimeout(markNow));
+function goTodo(){const e=document.querySelector('#app .tdn')||document.querySelector(TODO);if(!e)return;e.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});e.classList.remove('flash');void e.offsetWidth;e.classList.add('flash');(e.matches('input,textarea')?e:e.querySelector('button'))?.focus({preventScroll:true})}
 document.addEventListener('click',e=>{if(e.target.closest('#hint.todo'))goTodo()});
 function markTodo(){document.querySelectorAll('#app textarea:not([placeholder]),#app input:not([type=checkbox]):not([type=radio]):not([type=range]):not([placeholder])').forEach(e=>e.placeholder=' ');document.querySelectorAll('#app label').forEach(l=>{if(/\(선택\)/.test(l.textContent)){const c=l.htmlFor&&document.getElementById(l.htmlFor);if(c)c.classList.add('opt')}})}
 function render(top){const i=sixN(view),x=X(),rc=view==='recap',fid=document.activeElement?.id;
