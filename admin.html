@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>인사이터 스터디 운영자</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:opsz,wght@14..32,400..700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* 흰 종이 위의 제도판: 5% 농도의 선, 큰 글자, 검은 알약 버튼 하나, 색은 표시와 자료 안에서만 */
+:root{color-scheme:light;--ink:#030712;--body:#364153;--muted:#4a5565;--soft:#6a7282;--rule:#f2f2f3;--ring:#d9dadc;--stage:#f9f9f9;--sky:#00a6f4;--deep:#00598a;--skyt:#e1f4fb;--line:#74d4ff;--pink:#f6339a;--pinkt:#faeaf3;--fuchsia:#e12afb;--grey:#f0f0f2;--mono:'IBM Plex Mono','Pretendard Variable',monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.75 Inter,'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-optical-sizing:auto;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
+#app,main,.top{overflow-x:clip}
+h1{font-size:40px;font-weight:500;line-height:1.15;letter-spacing:-.045em;margin:0}h2{font-size:24px;font-weight:500;line-height:1.45;letter-spacing:-.02em;margin:0}h3{font-size:18px;font-weight:600;line-height:1.556;letter-spacing:-.01em;margin:0}p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.w{width:min(1200px,100% - 80px);margin-inline:auto;position:relative}
+.col{border-inline:1px solid var(--rule)}
+.in{padding-inline:8px}
+.rl{position:relative;padding-block:4px}.rl::before,.rl::after{content:"";position:absolute;left:-100vw;right:-100vw;height:1px;background:var(--rule);pointer-events:none}.rl::before{top:0}.rl::after{bottom:0}
+.eye{font:600 13px/1.333 var(--mono);letter-spacing:.06em;color:var(--sky)}.eye.pk{color:var(--pink)}.eye.fu{color:var(--fuchsia)}
+.b{background:#000;color:#fff;border:0;border-radius:32px;min-height:40px;padding:8px 18px;font-size:14px;font-weight:600;line-height:1.714;display:inline-flex;align-items:center;gap:8px;text-decoration:none}.b:disabled{background:var(--grey);color:var(--soft);cursor:not-allowed}
+.r{background:#fff;border:0;box-shadow:inset 0 0 0 1px var(--ring);border-radius:9999px;min-height:40px;padding:8px 18px;font-size:14px;font-weight:500}.r:hover{background:#fafafa}
+.o{background:#fff;border:0;box-shadow:inset 0 0 0 1px var(--ring);border-radius:6px;min-height:36px;padding:6px 14px;font-size:14px;font-weight:500;line-height:1.6}.o:hover{background:#fafafa}.o[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}.o:disabled{color:var(--soft);cursor:not-allowed}
+.l{background:none;border:0;min-height:40px;padding:4px 10px;font-size:14px;font-weight:500}.l:hover{color:var(--deep)}
+.s{color:var(--soft);font-size:14px;line-height:1.714}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.gap{display:grid;gap:14px;align-content:start}.big{display:grid;gap:44px}
+label,.lab{font-size:14px;font-weight:500;display:block;margin-bottom:4px}
+input,textarea,select{width:100%;background:#fff;border:0;box-shadow:inset 0 0 0 1px var(--ring);border-radius:8px;padding:8px 12px;min-height:40px;font-size:16px}textarea{min-height:88px;resize:vertical;line-height:1.6}::placeholder{color:#7d8594}
+input:focus,textarea:focus{outline:2px solid var(--sky);outline-offset:-1px}
+.t{background:#fff;border-radius:16px;padding:20px 24px;box-shadow:0 0 0 8px var(--rule);margin:8px}
+.two,.three,.four{display:grid;gap:8px}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.two:has(>.t),.three:has(>.t),.four:has(>.t){margin:8px}.two>.t,.three>.t,.four>.t{margin:0}
+.tag{font-size:12px;font-weight:600;line-height:1.7;background:var(--skyt);color:var(--deep);border-radius:9999px;padding:1px 10px;white-space:nowrap}
+.num{font-size:40px;font-weight:500;line-height:1.15;letter-spacing:-.05em}
+.sum{height:8px;border-radius:9999px;background:var(--rule);overflow:hidden}.sum i{display:block;height:100%;background:var(--ink)}
+header{border-bottom:1px solid var(--rule);background:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:700px){.w{width:calc(100% - 32px)}h1{font-size:32px}.in{padding-inline:4px}}
+main,.top{border-bottom:1px solid var(--rule)}.top .w{padding-block:64px 40px;display:grid;gap:18px}main{padding-block:48px 72px}.f{display:grid;grid-template-columns:96px minmax(0,1fr) 44px;gap:14px;align-items:center;font-size:14px;padding:9px 0;border-bottom:1px solid var(--rule)}.f i{display:block;height:10px;border-radius:9px;background:var(--ink)}.f .low{background:var(--pink)}.f b{font-weight:500;text-align:right}pre{white-space:pre-wrap;font:inherit;font-size:15px}.two{gap:48px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.top .w{padding-top:40px}}
+.back{color:var(--ink);text-decoration:none;font-size:14px;justify-self:start;padding:6px 0}.back:hover{text-decoration:underline}
+.names{display:flex;flex-wrap:wrap;gap:6px}.names span{background:var(--stage);border-radius:9999px;padding:2px 12px;font-size:14px}.names span b{font-weight:500;color:var(--soft);margin-left:6px;font-size:12px}
+</style>
+</head><body style="padding-bottom:0">
+<div class="top"><div class="w col in"><!-- 깃허브에 올릴 때는 href를 index.html로, target은 빼기 --><a class="back" id="back" href="index.html">← 학습 페이지로</a><p class="eye">운영자 전용</p><h1 class="rl">주차별 학습 현황</h1><p class="s" id="note">인원과 답변은 모두 가상 예시입니다.</p><div class="row" id="rounds"></div></div></div>
+<main class="w col in big"><div class="two"><section class="gap"><h2 id="sum"></h2><div class="gap" id="bars" style="gap:0"></div></section><section class="gap"><h2 id="stop"></h2><pre class="t" id="msg"></pre><div class="row"><button class="b" id="cp">카톡 문구 복사</button><span id="cpd" class="s" role="status"></span></div></section></div>
+<section class="gap" id="who"></section>
+<section class="gap"><h2>AI 취합 결과</h2><div class="row" id="tabs"></div><pre class="t" id="out"></pre><p class="s" id="outnote">실제 사이트에서는 구글 시트의 답변을 AI가 정리합니다. 주차 요약은 확인 후 다음 주차의 '지난 주차 복습'에 공개됩니다.</p></section></main>
+<script>
+{
+// 학습 페이지와 같은 서버 주소. 비워 두면 가상 예시로 보여줍니다
+const API='https://script.google.com/macros/s/AKfycbx9ky8tQPxPMMyTTR5Kp_XGhO99j0Pm1J4cmBkQ8BZqkN3GROtMRumM43OgIiyZSARhSA/exec';
+const $=q=>document.querySelector(q),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]),N=['시작','기준 알아보기','자료 둘러보기','AI와 기준 세우기','나만의 채점표','공통 평가','우수 사례'];
+const D={1:{e:'2월 10일',m:['코카-콜라: 레드리본, 신흥시장','롯데리아: 롯리단길, 침착맨'],f:[30,30,29,28,28,27,26],a:'침착맨 캠페인이 브랜드다운가: 2점과 5점으로 나뉨',b:'“비판까지 활용하는 태도가 솔직하다” / “크리에이터가 더 기억에 남는다”',c:'브랜드를 싫어하던 사람도 설득할 수 있는가',k:['브랜드가 이 캠페인을 할 이유가 분명한가 (12명)','끝난 뒤에도 남는 것이 있는가 (9명)','아이디어가 한 번에 이해되는가 (6명)'],l:['고객의 말을 자료에 한 번 넣어보기','결론은 첫 줄에 쓰기']},
+2:{e:'2월 17일',m:['K-문화유산 손톱깎이 세트','와디즈 에디션 티타늄 팔각팬'],f:[28,27,26,25,24,24,18],a:'팔각팬을 실제로 후원하고 싶은가: 1점부터 5점까지 고르게 나뉨',b:'“시험 결과와 후기가 있어 오래 쓸 수 있다고 믿는다” / “매일 쓰는 팬인데 손설거지를 권장해서 망설여진다”',c:'꼭 필요한 정보부터 보여주는가',g:'후기의 출처까지 확인하는 항목 추가 (5명)',k:['주장을 뒷받침하는 수치가 있는가 (11명)','필요한 사람이 구체적으로 떠오르는가 (8명)','배송과 환불 조건이 분명한가 (7명)'],l:['주장 옆에 확인할 수 있는 수치 함께 넣기','손설거지 권장처럼 불편한 정보도 먼저 알리기']},
+3:{e:'2월 24일',m:['네이버지도 ‘비로컬’ 강연','토스 ‘브랜드 심볼’ 강연'],f:[9,8,6,5,4,4,3],a:'네이버지도 강연을 내 업무에 적용할 수 있는가: 브랜드 규모에 따라 나뉨',b:'“우리 고객이 올린 영상부터 찾아볼 수 있다” / “작은 브랜드는 검색 데이터가 부족하다”',c:'조사 대상과 인원을 밝히는가',g:'조사 인원과 기간도 함께 확인 (2명)',k:['바로 해볼 행동이 하나 남는가 (2명)','직접 겪은 일로 설명하는가 (2명)'],l:['청중에게 질문을 던지며 시작하기','바뀐 결과물은 전후 화면을 함께 보여주기']}};
+const T=[['sum','주차 요약'],['crit','평가 기준 정리'],['les','발표자 레슨런']];let n=1,t='sum',J=null,AI={};
+const md=d=>{if(!d)return'';const m=String(d).match(/(\d+)-(\d+)-(\d+)/);return m?`${+m[2]}월 ${+m[3]}일`:''};
+const ME=(()=>{try{return JSON.parse(localStorage.getItem('insighter-me'))}catch(e){return null}})();
+const call=async(action,body={})=>{const r=await fetch(API,{method:'POST',body:JSON.stringify({action,...ME,...body})});const j=await r.json();if(!j.ok)throw new Error(j.error||'요청 실패');return j};
+const rounds=()=>{$('#rounds').innerHTML=[1,2,3,4].map(k=>`<button class="o" id="r${k}" data-r="${k}" aria-pressed="${k===n}">${k}주차${k===4?' 본 스터디':''}</button>`).join('')};
+// 가상 예시 화면
+function drawMock(){const d=D[n]||D[1],f=d.f,s=f[5]-f[6];rounds();
+ $('#tabs').innerHTML=T.map(k=>`<button class="o" id="t-${k[0]}" data-t="${k[0]}" aria-pressed="${k[0]===t}">${k[1]}</button>`).join('');
+ $('#sum').textContent=`학습 현황: ${f[0]}명 중 ${f[6]}명 완료`;$('#stop').textContent=`마지막 단계 미완료: ${s}명`;
+ $('#bars').innerHTML=f.map((v,i)=>`<div class="f"><span>${N[i]}</span><i class="${i===6?'low':''}" style="width:${v/30*100}%"></i><b>${v}명</b></div>`).join('');
+ $('#msg').textContent=`[인사이터 스터디] ${n}주차, 마지막 단계만 남았습니다!\n우수 사례 1건을 등록하면 학습이 완료됩니다.\n마감: ${d.e}까지`;$('#cpd').textContent='';
+ $('#out').textContent={sum:`이번 주 자료\n${d.m.map((k,i)=>`${i+1}. ${k}`).join('\n')}\n\n의견이 갈린 항목\n${d.a}\n\n의견별 이유\n${d.b}\n\n새로 나온 기준\n${d.c}${d.g?`\n\n채점 후 바꾸고 싶어진 기준\n${d.g}`:''}`,crit:`비슷한 기준을 묶은 결과\n${d.k.map((k,i)=>`${i+1}. ${k}`).join('\n')}\n\n소수 의견\n${d.c} (1명)`,les:`발표자에게 전할 내용\n${d.l.map(k=>'· '+k).join('\n')}`}[t]}
+// 실제 기록 화면
+const rowsOf=k=>J.rows.filter(r=>r.round===(k===4?'live':String(k)));
+const answers=(k,rs)=>rs.map((r,i)=>{const d=r.data||{};if(k===4)return `${i+1}) `+(d.ev||[]).map((e,j)=>e&&(e.sum||e.ins)?`발표${j+1} 요약:${e.sum||''} 인사이트:${e.ins||''} 잘된 점:${e.good||''} 개선점:${e.bad||''}`:'').filter(Boolean).join(' / ');
+ return `${i+1}) 요약:${(d.sum||[]).join(' | ')} 질문:${d.qq||''} 인사이트:${(d.ins&&d.ins.s)||''} 평가 기준:${(d.rows||[]).map(q=>q.n).join(', ')} 바꾸고 싶은 기준:${d.chgt||''} 추가 기준:${d.miss||''} 마지막 문항:${d.six||''} 개선안:${d.fix||''} 우수 사례:${(d.cs&&d.cs.n)||''}`}).join('\n').slice(0,14000);
+function drawReal(){rounds();const rs=rowsOf(n),mem=J.members||[],cfg=(J.cfg||{})[n]||{},stage=r=>r.done?7:Math.max(1,+r.step||1);
+ const done=rs.filter(r=>r.done),have=new Set(rs.map(r=>r.name)),none=mem.filter(m=>!have.has(m.name)),mid=rs.filter(r=>!r.done);
+ $('#note').textContent=`구글 시트 기록 기준 · ${new Date().toLocaleString('ko-KR')} 불러옴`;
+ $('#sum').textContent=`학습 현황: ${mem.length}명 중 ${done.length}명 완료`;
+ if(n===4){$('#bars').innerHTML=[0,1,2,3,4,5,6].map(v=>{const c=rs.filter(r=>(+r.step||0)===v).length;return `<div class="f"><span>평가지 ${v}장</span><i style="width:${mem.length?c/mem.length*100:0}%"></i><b>${c}명</b></div>`}).join('')}
+ else $('#bars').innerHTML=N.map((l,i)=>{const c=rs.filter(r=>stage(r)>=i+1).length;return `<div class="f"><span>${l}</span><i class="${i===6?'low':''}" style="width:${mem.length?c/mem.length*100:0}%"></i><b>${c}명</b></div>`}).join('');
+ $('#stop').textContent=`아직 시작 안 함 ${none.length}명 · 진행 중 ${mid.length}명`;
+ $('#msg').textContent=n===4?`[인사이터 스터디] 발표 평가지는 ${md(cfg.close)||'내일'}까지 작성할 수 있어요!\n아직 못 쓴 평가지가 있다면 사이트에서 이어서 작성해 주세요.`:`[인사이터 스터디] ${n}주차 사전 학습 마감이 ${md(cfg.close)||'곧'}까지예요!\n아직 시작하지 않았거나 마지막 단계가 남았다면 사이트에서 이어서 진행해 주세요.`;$('#cpd').textContent='';
+ const nm=(r,b)=>`<span>${esc(r.name)}${b?`<b>${b}</b>`:''}</span>`;
+ $('#who').innerHTML=`<h2>회원별 진행</h2><h3>아직 시작 안 함 (${none.length}명)</h3><div class="names">${none.map(m=>nm(m)).join('')||'<p class="s">없음</p>'}</div><h3>진행 중 (${mid.length}명)</h3><div class="names">${mid.map(r=>nm(r,n===4?`${+r.step||0}/6장`:N[Math.min(stage(r),7)-1])).join('')||'<p class="s">없음</p>'}</div><h3>완료 (${done.length}명)</h3><div class="names">${done.map(r=>nm(r)).join('')||'<p class="s">없음</p>'}</div>`;
+ $('#tabs').innerHTML=`<button class="b" id="aisum" ${rs.length?'':'disabled'}>${AI[n]&&AI[n].wait?'정리하는 중…':'AI로 답변 정리하기'}</button>`;
+ $('#out').textContent=AI[n]?AI[n].text||'':`${rs.length}명의 답변이 있습니다. 버튼을 누르면 AI가 의견이 갈린 점, 많이 나온 평가 기준, 발표자에게 전할 내용을 정리합니다.`;
+ $('#outnote').textContent='정리 결과는 저장되지 않습니다. 필요하면 복사해 두세요. 응답 원문은 구글 시트 \'응답\' 탭에 있습니다.'}
+const draw=()=>API&&J?drawReal():drawMock();
+async function boot(){if(!API){draw();return}
+ if(!ME||!ME.name){$('#note').textContent='학습 페이지에서 운영자 계정으로 먼저 로그인해 주세요.';$('main').hidden=true;return}
+ $('#note').textContent='불러오는 중…';try{J=await call('adminData');draw()}catch(e){$('#note').textContent=e.message;$('main').hidden=true}}
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.r||b.dataset.t){if(b.dataset.r)n=+b.dataset.r;else t=b.dataset.t;draw();document.getElementById(b.id)?.focus()}
+ else if(b.id==='cp'){try{await navigator.clipboard.writeText($('#msg').textContent);$('#cpd').textContent='복사 완료'}catch{getSelection().selectAllChildren($('#msg'));$('#cpd').textContent='문구가 선택되었습니다. 직접 복사해 주세요'}}
+ else if(b.id==='aisum'){const k=n,rs=rowsOf(k);AI[k]={wait:1};draw();try{const j=await call('ai',{kind:'admin_sum',messages:[{role:'user',content:`${k}주차 ${k===4?'본 스터디 발표 평가지':'사전 학습'} 답변 ${rs.length}건\n${answers(k,rs)}`}]});AI[k]={text:j.text}}catch(err){AI[k]={text:'정리하지 못했습니다: '+err.message}}if(n===k)draw()}});
+boot();
+}
+</script></body></html>
