@@ -144,6 +144,13 @@ dialog{border:0;border-radius:12px;padding:32px;width:min(560px,100% - 32px);max
 header .l[aria-current]{box-shadow:inset 0 -2px var(--nv);color:var(--nvd)}
 .sub [aria-current],.ltabs [aria-selected=true]{color:var(--nvd);border-color:var(--nv)}
 .rail button[aria-current],.rail ul [aria-current]{color:var(--nvd);background:linear-gradient(var(--nv),var(--nv)) left/2px 100% no-repeat}
+/* 공통 항목 평가: 앞에서 본 자료를 다시 떠올리게 하는 카드 */
+.rcl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 8px}.rcl.one{grid-template-columns:minmax(0,1fr)}
+.rc{display:flex;gap:14px;align-items:center;padding:12px;border-radius:12px;background:#f7f8f9}
+.rci{flex:none;width:112px;aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:#e4e6ea}.rci img{width:100%;height:100%;object-fit:cover;display:block}
+.rc .abx{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:6px;font-size:15px;font-weight:700;background:var(--sky);color:var(--ink);margin-bottom:6px}.rc .abx.b1{background:var(--amber)}
+.rc strong{display:block;font-size:19px;font-weight:600;line-height:1.4;letter-spacing:-.02em;color:var(--ink)}
+@media(max-width:640px){.rcl{grid-template-columns:1fr}.rci{width:88px}.rc strong{font-size:17px}}
 </style>
 </head><body>
 <header id="top"></header>
@@ -330,6 +337,7 @@ function live(q=view==='card2'?1:0){const x=X(),c=ix(q),ok=x.rows.filter(r=>r.n&
  else{const f=ok.slice().sort((a,b)=>Math.abs(b.s[c[0]]-b.s[c[1]])-Math.abs(a.s[c[0]]-a.s[c[1]]))[0],g=f&&f.s[c[0]]-f.s[c[1]];if(g)m=`<p>점수 차이가 가장 큰 항목: ${esc(f.n)} (${g>0?'A':'B'} +${Math.abs(g)}점)</p>`}
  return `<h3>${D().sets[q].t} 채점 결과 <span class="s">100점 만점</span></h3>${c.map(k=>`<div class="lv ${solo()?'mono':''}"><b>${chip(k)}</b><div class="sum"><i style="width:${Math.min(my(k),100)}%"></i></div><b>${my(k)}점</b></div>`).join('')}${m||(ok.length?'':'<p class="s">채점하면 결과가 표시됩니다.</p>')}`}
 // 항목 하나의 채점 줄
+const recall=(g,o)=>`<div class="rcl ${o?'one':''}">${(o?g.docs.slice(0,1):g.docs.slice(0,2)).map((k,i)=>`<div class="rc">${(k.ph||'').match(/<img[^>]*>/)?`<div class="rci">${k.ph.match(/<img[^>]*>/)[0]}</div>`:''}<div>${o?'':`<b class="abx b${i}">${AB[i]}</b>`}<strong>${k.n}</strong></div></div>`).join('')}</div>`;
 const marks=(q,f)=>`<div class="ab ${solo()?'one':''}">${ix(q).map(k=>`<div>${solo()?'':`<b>${chip(k)}</b>`}${f(k)}</div>`).join('')}</div>`;
 // 자료 소개
 const isYT=u=>/youtube\.com|youtu\.be/.test(u),refN=q=>D().sets[q].docs.reduce((n,k)=>n+k.ref.filter(r=>!isYT(r[1])).length,0),unread=q=>{const f=X().rf||{};return D().sets[q].docs.reduce((n,k,c)=>n+k.ref.filter((r,z)=>!isYT(r[1])&&!f[q+'-'+c+'-'+z]).length,0)};
@@ -418,7 +426,7 @@ card2(){const x=X(),d=D(),o=solo();return `<p>${o?`앞에서 만든 채점표로
 ${sheet(1)}${o?'':versus(1)}
 <section class="gap"><h2>${o?'① ':'③ '}같은 채점표로 채점하기</h2><div>${x.rows.map((r,i)=>`<div class="q"><h3>${esc(r.n)}</h3>${r.d||r.lo?`<p class="s">${[r.d&&'5점: '+esc(r.d),r.lo&&'1점: '+esc(r.lo)].filter(Boolean).join(' · ')}</p>`:''}${marks(1,k=>five('s'+i+k,`own:${i}:${k}`,r.s[k],`${r.n} ${o?'':AB[k%2]} 채점`))}</div>`).join('')}</div><div class="t gap" id="live">${live()}</div></section>
 ${o?`<section class="gap"><h2>② 채점표 돌아보기</h2><h3>두 자료를 채점하면서 바꾸고 싶어진 기준은?</h3><div class="row">${[...x.rows.map(r=>[r.n,esc(r.n)]),['+','새 기준 추가'],['-','바꿀 기준 없음']].map((q,i)=>`<button class="o" id="cg${i}" data-a="chg" data-v="${esc(q[0])}" aria-pressed="${x.chg===q[0]}">${q[1]}</button>`).join('')}</div>${x.chg&&x.chg!=='-'?fld('chgt','chgt',x.chg==='+'?'추가하고 싶은 기준':'어떻게 바꾸고 싶나요?',x.chgt,x.chg==='+'?'예: 근거의 출처까지 확인하는가':'예: 근거의 출처도 함께 확인'):''}</section>`:''}`},
-common(){const x=X(),d=D(),o=solo();if(!x.sent)return `${d.sets.map((g,q)=>`<section class="gap"><h2>${g.t}</h2>${o?'':`<p class="s">A. ${g.docs[0].n} / B. ${g.docs[1].n}</p>`}<div>${d.items.map((t,i)=>`<div class="q"><h3>${t}</h3>${marks(q,k=>five('c'+k+i,`com:${k}:${i}`,x.com[k+'-'+i],`${t} ${o?g.t:AB[k%2]}`))}</div>`).join('')}</div></section>`).join('')}${fld('six','six',d.six,x.six,d.ex)}`;
+common(){const x=X(),d=D(),o=solo();if(!x.sent)return `${d.sets.map((g,q)=>`<section class="gap"><h2>${g.t}</h2>${recall(g,o)}<div>${d.items.map((t,i)=>`<div class="q"><h3>${t}</h3>${marks(q,k=>five('c'+k+i,`com:${k}:${i}`,x.com[k+'-'+i],`${t} ${o?g.t:AB[k%2]}`))}</div>`).join('')}</div></section>`).join('')}${fld('six','six',d.six,x.six,d.ex)}`;
 const v=(k,i)=>x.com[k+'-'+i]||0,I=[0,1,2,3,4];
 return `${d.sets.map((g,q)=>{const c=ix(q),b=o?I.slice().sort((m,n)=>v(q,m)-v(q,n))[0]:I.slice().sort((m,n)=>Math.abs(v(c[0],n)-v(c[1],n))-Math.abs(v(c[0],m)-v(c[1],m)))[0];return `<section class="gap"><h2>${g.t}</h2>${c.map(k=>`${o?'':`<h3 class="k${k%2}">${AB[k%2]}. ${d.docs[k].n}</h3>`}<div class="two pair"><div class="t"><p>나만의 채점표</p><p class="num">${my(k)}점</p></div><div class="t"><p>공통 평가</p><p class="num">${cm(k)}점</p></div></div>`).join('')}<p>${o?`가장 낮게 평가한 항목: ${d.items[b]} (${v(q,b)}점)`:`A와 B의 점수 차이가 가장 큰 항목: ${d.items[b]} (A ${v(c[0],b)}점, B ${v(c[1],b)}점)`}</p>${g.docs[0].pov?`<div class="ai gap"><h3>스터디 관점</h3>${g.docs.map((k,z)=>`<p>${o?'':`<b class="k${z}">${k.n}</b><br>`}${k.pov}</p>`).join('')}</div>`:''}</section>`}).join('')}${d.real?`<div class="t rs">${d.real}</div>`:''}<p>내 답변: ${esc(x.six)}</p><p class="s">${later()}</p>
 ${fld('miss','miss','추가하고 싶은 평가 기준 (선택)',x.miss,'예: 안 되는 점도 먼저 말하는가')}${fld('fix','fix','내가 제안하는 개선안',x.fix,d.fx)}`},
