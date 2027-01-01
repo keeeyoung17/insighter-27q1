@@ -188,6 +188,10 @@ header .l[aria-current]{box-shadow:inset 0 -2px var(--nv);color:var(--nvd)}
 .mustn{background:none;border:0;padding:0;font-size:14px;color:var(--body)}
 .mustn b{display:inline-block;font-size:12px;font-weight:600;color:#fff;background:#ff6b3d;border-radius:4px;padding:1px 6px;margin-right:6px}
 .refd{margin:8px 0}.refd summary{cursor:pointer;font-size:14px;color:var(--nv);font-weight:600;padding:6px 0}.refd[open] summary{margin-bottom:8px}
+::placeholder{color:#767c88}
+.robar{margin:0;padding:12px 16px;border-radius:10px;background:#fff4e5;color:#8a4b00;font-weight:600;font-size:15px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--dh,0px) + 88px);z-index:20;display:flex;gap:14px;align-items:center;background:#1b1f27;color:#fff;padding:10px 12px 10px 18px;border-radius:10px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:calc(100vw - 32px)}
+#toast[hidden]{display:none}#toast .l{color:#9db7ff;font-weight:600;white-space:nowrap}
 </style>
 </head><body>
 <header id="top"></header>
@@ -297,6 +301,8 @@ const API='https://script.google.com/macros/s/AKfycbx9ky8tQPxPMMyTTR5Kp_XGhO99j0
 let ME=null,LG={step:0,name:'',exists:false},dirty=new Set(),st=0;
 let CFG={};
 const ST=n=>CFG[n]?.st||'open',OK=n=>ME?.admin||ST(n)==='open'||(ST(n)==='closed'&&(n==4?lv()>0:S.r[n]?.done));
+let UNDO=null;const undoShow=(t,f)=>{UNDO=f;let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';e.setAttribute('role','status');document.body.appendChild(e)}e.innerHTML=`<span>${t}</span><button class="l" id="undo" data-a="undo">되돌리기</button>`;e.hidden=false;clearTimeout(undoShow.t);undoShow.t=setTimeout(()=>{e.hidden=true;UNDO=null},7000)};
+const RO=()=>!!ME&&!ME.admin&&ST(view==='live'?4:S.round)==='closed'&&!/^(cover|done|recap)$/.test(view);
 const md=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(d||'');return m?`${+m[2]}월 ${+m[3]}일`:''},per=(n,f)=>CFG[n]?.open?`${md(CFG[n].open)}~${md(CFG[n].close)}`:f;
 const dday=n=>{if(ST(n)!=='open'||S.r[n]?.done)return '';const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(CFG[n]?.close||'');if(!m)return '';const t=new Date(),a=Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()),b=Date.UTC(+m[1],m[2]-1,+m[3]),d=Math.round((b-a)/864e5);return d>=0&&d<=3?`<span class="dday">마감 ${d?'D-'+d:'오늘'}</span>`:''};
 const stTag=(n,f)=>ST(n)==='before'?`${md(CFG[n]?.open)||'추후'} 오픈`:ST(n)==='closed'&&!(n==4?lv()>0:S.r[n]?.done)?'마감':f;
@@ -310,7 +316,7 @@ const call=async(action,body={})=>{const q={action,...ME,...body};if(!API){const
 const sync=t=>{const e=$('#sync');if(e){e.textContent=t;e.hidden=!t}};
 const push=async()=>{if(!ME)return;const ks=[...dirty];dirty.clear();if(!ks.length)return;sync('저장 중…');
  try{for(const k of ks)await call('save',{round:String(k),step:k==='live'?lv():S.r[k].max,done:k==='live'?lv()===6:!!S.r[k].done,data:k==='live'?S.live:S.r[k]});sync('저장됨');setTimeout(()=>dirty.size||sync(''),1500)}
- catch(e){if(/마감|열리지/.test(e.message)){sync(e.message+' · 저장되지 않았습니다');return}ks.forEach(k=>dirty.add(k));sync('저장하지 못했습니다 · 잠시 후 다시 시도합니다');clearTimeout(st);st=setTimeout(push,5000)}};
+ catch(e){if(/마감|열리지/.test(e.message)){ks.forEach(k=>CFG[k]={...(CFG[k]||{}),st:'closed'});sync(e.message+' · 저장되지 않았습니다');render();return}ks.forEach(k=>dirty.add(k));sync('저장하지 못했습니다 · 잠시 후 다시 시도합니다');clearTimeout(st);st=setTimeout(push,5000)}};
 // 로그인 후 기록 불러오기. 시안 모드에서는 이 브라우저의 기록을 우선
 const load=rec=>{let c=null;if(!API)try{c=JSON.parse(localStorage.getItem(KEY))}catch{}
  if(c&&c.v===14&&c.me===ME.name){S={...fresh(),...c};return}
@@ -427,7 +433,7 @@ const bdUI=()=>{const b=x.bd||(x.bd=bd0()),lock=b.sub;return `<section class="ga
 <p class="s">별표 ${b.st.length}/2</p>
 <h3>도입부 한 줄 쓰기</h3><div class="seg" role="group" aria-label="도입부 유형" style="max-width:520px">${BT.map((t,w)=>`<button id="bt${w}" data-a="bty" data-n="${w}" aria-pressed="${b.ty===w}" ${lock?'disabled':''}>${t}</button>`).join('')}</div>${b.ty>=0?`<p class="s">${BT[b.ty]}: ${BTH[b.ty]}</p>`:''}
 <input id="bl" data-b="bd.line" value="${esc(b.line)}" placeholder="도입부 첫 문장" ${lock?'disabled':''}>
-${lock?'':`<div class="row"><button class="b" id="bsub" data-a="bsub">제출하고 와디즈 순서와 비교하기</button><span id="cmb" class="s" role="status"></span></div>`}
+${lock?'':`<div class="row"><button class="b" id="bsub" data-a="bsub">제출하고 와디즈 순서와 비교하기</button><span class="s">제출하면 순서는 바꿀 수 없어요</span><span id="cmb" class="s" role="status"></span></div>`}
 ${lock?`<div class="two gap"><div class="t"><h3>내 순서</h3><ol class="bmini">${b.o.map(c=>`<li class="${b.o.indexOf(c)===BC.findIndex((_,i)=>i===c)?'same':''}">${BC[c][0]}${b.st.includes(c)?' ★':''}</li>`).join('')}</ol></div><div class="t ai"><h3>와디즈 권장 순서</h3><ol class="bmini">${BC.map(c=>`<li>${c[0]}</li>`).join('')}</ol></div></div>
 <p class="s">순서가 달라도 틀린 것은 아닙니다. 와디즈 순서와 다르게 놓은 이유, 또는 같게 놓은 이유를 한 줄로 적어 주세요.</p><input id="bwhy" data-b="bd.why" value="${esc(b.why)}" placeholder="예: 가격보다 메이커 소개를 먼저 보여줘야 믿음이 생긴다고 봤음">
 ${b.ai?`<div class="t ai gap"><h3>AI 피드백</h3><p><b>잘한 점</b> ${(b.res||bdAI(b))[0]}</p><p><b>보완할 점</b> ${(b.res||bdAI(b))[1]}</p><p><b>고쳐 쓴 도입부 예시</b> “${(b.res||bdAI(b))[2]}”</p>${API?'':'<p class="s">※ 시안에서는 정해진 규칙으로 만든 예시 평가가 나옵니다. 실제 사이트에서는 AI가 카드 순서, 별표, 도입부 한 줄, 바꾼 이유를 보고 평가합니다. 점수는 매기지 않습니다.</p>'}</div>`:`<div class="row"><button class="b" id="bai" data-a="bai" ${b.wait?'disabled':''}>${b.wait?'AI가 살펴보는 중…':'AI 피드백 받기'}</button><span id="cmb2" class="s" role="status"></span></div>`}`:''}</section>`};
@@ -460,7 +466,7 @@ ${end?`<section class="ai gap"><p class="eye">AI 분석 결과</p><p class="say"
 card(){const x=X(),prev=S.round>1&&S.r[S.round-1].rows.length;return `<p>AI와 만든 기준이 자동으로 들어왔습니다. 평가 기준을 더 추가해 3~7개로 완성한 뒤 ${solo()?jo(D().sets[0].t.replace(/[‘’]/g,''),'을','를'):D().sets[0].t+'의 A와 B를'} 채점하세요. 점수는 100점 만점으로 자동 계산됩니다.</p><section class="gap"><h2>① 평가 기준 쓰기</h2><div class="gap">${x.rows.map((r,i)=>`<div class="cr">${r.ai?'<span class="tag">AI와 만든 기준</span>':''}<input id="n${i}" data-b="rows.${i}.n" value="${esc(r.n)}" aria-label="${i+1}번 기준" placeholder="평가 기준"><button class="x" id="x${i}" data-a="del" data-n="${i}" aria-label="${i+1}번 기준 삭제">×</button><div class="lv2"><label for="d${i}">5점</label><input id="d${i}" data-b="rows.${i}.d" value="${esc(r.d)}" placeholder="5점일 때"><label for="lo${i}">1점</label><input id="lo${i}" data-b="rows.${i}.lo" value="${esc(r.lo||'')}" placeholder="1점일 때"></div></div>`).join('')}</div>
 <div class="row"><button class="o" id="add" data-a="add" ${x.rows.length>6?'disabled':''}>기준 추가 (${x.rows.length}/7)</button></div>
 <div class="exm"><p>평가 기준 예시</p><ul>${sug().slice(0,3).map(g=>`<li>${g.n}</li>`).join('')}</ul></div></section>
-<section class="gap"><h2>② 채점하기</h2><div>${x.rows.map((r,i)=>`<div class="q"><h3 id="sn${i}">${esc(r.n)||`${i+1}번 기준`}</h3>${marks(0,k=>five('s'+i+k,`own:${i}:${k}`,r.s[k],`${r.n||(i+1)+'번 기준'} ${solo()?'':AB[k]} 채점`))}</div>`).join('')}</div></section>
+<section class="gap"><h2>② 채점하기</h2><div>${x.rows.map((r,i)=>`<div class="q"><h3 id="sn${i}">${esc(r.n)||`${i+1}번 기준`}</h3><p class="s" id="sd${i}">${[r.d&&'5점: '+esc(r.d),r.lo&&'1점: '+esc(r.lo)].filter(Boolean).join(' · ')}</p>${marks(0,k=>five('s'+i+k,`own:${i}:${k}`,r.s[k],`${r.n||(i+1)+'번 기준'} ${solo()?'':AB[k]} 채점`))}</div>`).join('')}</div></section>
 <div class="t gap" id="live">${live()}</div>`},
 card2(){const x=X(),d=D(),o=solo();return `<p>${o?`앞에서 만든 채점표로 이번 주 두 번째 ${D().noun}을 평가하세요.`:`${d.sets[1].t}의 두 캠페인을 비교한 뒤, 앞에서 만든 채점표로 평가하세요.`}</p>
 ${sheet(1)}${o?'':versus(1)}
@@ -497,8 +503,11 @@ const here=f=>{const p=view==='learn'?X().lp:view==='common'&&X().sent?1:0,a=f.f
 const short=t=>t.split(':')[0];
 function gate(){const i=sixN(view);if(!i)return;const m=need(i),n=$('#next'),h=$('#hint');if(n)n.disabled=!!m;if(h){h.textContent=m||(i===1?'':'자동 저장됨');h.classList.toggle('todo',!!m);h.title=m?'눌러서 작성할 곳으로 이동':''}markNow()}
 const TODO='#app a.must:not(.done),#app textarea:not(.opt):placeholder-shown,#app input:not(.opt):placeholder-shown,#app .seg:not(:has([aria-pressed=true])):not(:has(button:disabled)),#app .ab4:not(.view):not(:has([aria-pressed=true]))';
-function markNow(){document.querySelectorAll('#app .tdn').forEach(e=>e.classList.remove('tdn'));const e=document.querySelector(TODO),n=$('#next'),dm=$('#demo');document.documentElement.style.setProperty('--dh',(dm&&dm.offsetHeight||0)+'px');if(e)e.classList.add('tdn');if(n)n.classList.toggle('ready',!n.disabled&&!e)}
-document.addEventListener('input',()=>setTimeout(markNow));document.addEventListener('input',e=>{const m=/^n(\d+)$/.exec(e.target.id||''),h=m&&document.getElementById('sn'+m[1]);if(h)h.textContent=e.target.value.trim()||`${+m[1]+1}번 기준`});document.addEventListener('click',()=>setTimeout(markNow));
+function markNow(){const hh=$('#hint');if(hh&&view==='common'&&!X().sent&&!hh.textContent)hh.textContent='제출하면 점수는 바꿀 수 없어요';
+if(RO()){$('#app').querySelectorAll('input,textarea,select').forEach(e=>e.disabled=true);const g=$('#app .big')||$('#app');if(g&&!g.querySelector('.robar'))g.insertAdjacentHTML('afterbegin','<p class="robar" role="status">마감된 주차라 볼 수만 있어요. 고친 내용은 저장되지 않아요.</p>');const h=$('#hint');if(h){h.textContent='';h.classList.remove('todo')}requestAnimationFrame(()=>document.querySelectorAll('#app .tdn').forEach(e=>e.classList.remove('tdn')))}
+document.querySelectorAll('#app .tdn').forEach(e=>e.classList.remove('tdn'));const e=document.querySelector(TODO),n=$('#next'),dm=$('#demo');document.documentElement.style.setProperty('--dh',(dm&&dm.offsetHeight||0)+'px');if(e)e.classList.add('tdn');if(n)n.classList.toggle('ready',!n.disabled&&!e)}
+document.addEventListener('input',()=>setTimeout(markNow));document.addEventListener('input',e=>{const m2=/^(d|lo)(\d+)$/.exec(e.target.id||''),p=m2&&document.getElementById('sd'+m2[2]),w=m2&&X().rows[+m2[2]];if(p&&w)setTimeout(()=>{p.textContent=[w.d&&'5점: '+w.d,w.lo&&'1점: '+w.lo].filter(Boolean).join(' · ')})});
+document.addEventListener('input',e=>{const m=/^n(\d+)$/.exec(e.target.id||''),h=m&&document.getElementById('sn'+m[1]);if(h)h.textContent=e.target.value.trim()||`${+m[1]+1}번 기준`});document.addEventListener('click',()=>setTimeout(markNow));
 function goTodo(){const e=document.querySelector('#app .tdn')||document.querySelector(TODO);if(!e)return;e.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});e.classList.remove('flash');void e.offsetWidth;e.classList.add('flash');(e.matches('input,textarea')?e:e.querySelector('button'))?.focus({preventScroll:true})}
 document.addEventListener('click',e=>{if(e.target.closest('#hint.todo'))goTodo()});
 function markTodo(){document.querySelectorAll('#app textarea:not([placeholder]),#app input:not([type=checkbox]):not([type=radio]):not([type=range]):not([placeholder])').forEach(e=>e.placeholder=' ');document.querySelectorAll('#app label').forEach(l=>{if(/\(선택\)/.test(l.textContent)){const c=l.htmlFor&&document.getElementById(l.htmlFor);if(c)c.classList.add('opt')}})}
@@ -519,28 +528,28 @@ const A={play:(e,b)=>{const y=b.closest('.yt'),[v,a,z]=y.dataset.yt.split(',');y
  pvb:()=>{const x=X();if(!x.pre.trim()){msg(RD[S.round].po?'보기 중 하나를 골라 주세요':'예상 답을 적어 주세요');return}x.pv=true;render()},
  hl:e=>{const h=X().hl,z=+e.n;if(z in h)delete h[z];else{if(Object.keys(h).length>=5){msg('최대 5개까지 표시할 수 있습니다');return}h[z]=-1}render()},ht:e=>{X().hl[e.n]=+e.v;render()},sa:e=>{X().st=+e.n;render()},
  sumsave:e=>{const x=X(),k=+e.n;if(x.sum[k].trim().length<15){const c=$('#cm'+k);if(c)c.textContent='요약을 15자 이상 작성해 주세요';return}x.sv[k]=true;render()},resum:e=>{X().sv[+e.n]=false;render()},
- ck:e=>{const x=X();x.cs.k=x.rows.filter(r=>r.n.trim())[+e.n].n;render()},insend:()=>insDone(X().ins),insreset:()=>{X().ins={log:[],a:[],done:false,d:'',s:''};render()},
+ ck:e=>{const x=X();x.cs.k=x.rows.filter(r=>r.n.trim())[+e.n].n;render()},insend:()=>insDone(X().ins),insreset:()=>{const x=X(),o=x.ins;x.ins={log:[],a:[],done:false,d:o.s||o.d||'',s:o.s};render();undoShow('대화를 지웠어요. 써 둔 인사이트는 남아 있어요.',()=>{x.ins=o})},undo:()=>{const f=UNDO;UNDO=null;const t=$('#toast');if(t)t.hidden=true;if(f){f();save();render()}},
  live:()=>{if(OK(4))nav('live')},ltab:e=>{S.live.tab=+e.n;render(true)},lsc:e=>{S.live.ev[S.live.tab].sc[e.n]=+e.v;render()},
  tab:e=>{X().tab=+e.n;render()},
  duel:e=>{X().duel[e.q][e.n]=+e.v;render()},pickrel:e=>{X().rel[e.q]=+e.n;render()},rt:e=>{S.rt=+e.n;render()},chg:e=>{X().chg=e.v;render()},
  imp:e=>{const x=X(),n=+e.n;if(x.imp&&(x.imp<4)!==(n<4)){x.pk=[];x.at={}}x.imp=n;render()},why:e=>{const x=X(),k=+e.n;if(x.pk.includes(k)){x.pk=x.pk.filter(q=>q!==k);delete x.at[k]}else{x.pk=[k];x.at={}}render()},at:e=>{X().at[e.v]=+e.n;render()},
- talk:e=>{X().talk={id:+e.n,st:0,log:[],a:[],pick:'',d:'',p:0};render(true)},quit:()=>{X().talk=null;render(true)},choose:e=>{X().talk.d=$('#ans').value;X().talk.pick=e.v;render()},delcrit:e=>{X().crit.splice(e.n,1);render()},
+ talk:e=>{X().talk={id:+e.n,st:0,log:[],a:[],pick:'',d:'',p:0};render(true)},quit:()=>{const x=X(),o=x.talk;x.talk=null;render(true);if(o&&o.log.length)undoShow('대화를 그만뒀어요',()=>{x.talk=o})},choose:e=>{X().talk.d=$('#ans').value;X().talk.pick=e.v;render()},delcrit:e=>{X().crit.splice(e.n,1);render()},
  sug:e=>{const x=X(),g=draft(S.round,+e.n),r=x.rows.find(r=>!r.n.trim());if(r)Object.assign(r,{n:g.n,d:g.hi,lo:g.lo});else if(x.rows.length<7)x.rows.push({n:g.n,d:g.hi,lo:g.lo,s:[]});render()},
- del:e=>{const x=X(),c=x.crit.find(c=>c.id===x.rows[e.n].ai);if(c)c.off=true;x.rows.splice(e.n,1);render()},add:()=>{X().rows.push({n:'',d:'',lo:'',s:[]});render()},import:()=>{const h=X().rows.filter(r=>r.n.trim());S.r[S.round-1].rows.forEach(r=>h.length<7&&!h.some(q=>q.n===r.n)&&h.push({n:r.n,d:r.d,lo:r.lo,s:[]}));X().rows=h;render()},
+ del:e=>{const x=X(),i=+e.n,w=x.rows[i],c=x.crit.find(c=>c.id===w.ai);if(c)c.off=true;x.rows.splice(i,1);render();undoShow('기준을 지웠어요',()=>{x.rows.splice(i,0,w);if(c)c.off=false})},add:()=>{X().rows.push({n:'',d:'',lo:'',s:[]});render()},import:()=>{const h=X().rows.filter(r=>r.n.trim());S.r[S.round-1].rows.forEach(r=>h.length<7&&!h.some(q=>q.n===r.n)&&h.push({n:r.n,d:r.d,lo:r.lo,s:[]}));X().rows=h;render()},
  case:e=>{const c=list()[e.n],d=$('#dlg');d.innerHTML=`<div class="gap"><div class="dh"><p class="s">${c[0]}주차 우수 사례</p><button class="l" id="dx" data-a="shut">닫기</button></div><h2 id="dt">${esc(c[2])}</h2>${c[3]?`<div><h3>사례 소개</h3><p>${esc(c[3])}</p></div>`:''}<div class="t"><h3>잘된 점</h3><p>${esc(c[4])}</p></div><div><h3>배울 점</h3><p>${esc(c[5])}</p></div>${/^https?:\/\//i.test(c[6])?`<div class="row"><a class="b" href="${esc(c[6])}" target="_blank" rel="noopener">참고 링크 열기</a>${/example\.com/.test(c[6])?'<span class="s">시안용 예시 링크</span>':''}</div>`:'<p class="s">등록된 링크가 없습니다.</p>'}</div>`;d.showModal()},shut:()=>$('#dlg').close(),
  
  fill:()=>{const i=sixN(view);if(i){if(i===5&&!X().sent){fill(X(),S.round,5);X().sent=false;X().miss=X().fix=''}else{fill(X(),S.round,i);if(view==='card'){const x=X();x.two=false;x.rows.forEach(r=>ix(1).forEach(k=>delete r.s[k]));x.duel[1]={};x.rel[1]=-1;x.chg=x.chgt=''}}render()}},reset:()=>{S=fresh();nav('cover')},
  next:()=>{const i=sixN(view),x=X();if(need(i))return;if(i===1&&x.lp<4){x.ls=true;x.lp++;save();render(true);return}if(view==='card'){nav('card2');return}if(i===5&&!x.sent){x.sent=true;save();render(true);return}if(i===6){x.done=true;nav('done');return}x.max=Math.max(x.max,i+1);nav(STEPS[i])}};
-document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b||b.disabled)return;const [a,p,q]=b.dataset.a.split(':'),n=+b.dataset.n;
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b||b.disabled)return;const [a,p,q]=b.dataset.a.split(':'),n=+b.dataset.n;if(RO()&&!/^(nav|next|learnNow|round|tab|ltab|live|logout|rt|rf|lrd|go|lback|play|shut|case|resum|undo|fill|reset)$/.test(a))return;
  if(a==='own')X().rows[p].s[q]=n;else if(a==='com')X().com[p+'-'+q]=n;else{A[a](b.dataset,b);save();return}
  b.parentNode.querySelectorAll('button').forEach(k=>k.setAttribute('aria-pressed',k===b));if(a==='own')$('#live').innerHTML=live();gate();save()});
 document.addEventListener('input',ev=>{const b=ev.target.dataset.b;if(ev.target.id==='ans'&&X().talk)X().talk.d=ev.target.value;if(!b)return;const L=b[0]==='@',k=(L?b.slice(1):b).split('.'),l=k.pop();let o=L?S.live:X();k.forEach(p=>o=o[p]);o[l]=ev.target.value;gate();save()});
-document.addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target.dataset.f,x=X(),t=x.talk;
+document.addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target.dataset.f,x=X(),t=x.talk;if(RO()&&f!=='login')return;
  if(f==='login'){const g=LG,m=t=>{const c=$('#cm');if(c)c.textContent=t};try{
   if(!g.step){g.name=$('#lname').value.replace(/\s+/g,'');if(!g.name){m('이름을 입력해 주세요');return}m('확인 중…');ME={name:g.name};const j=await call('check');g.exists=j.exists;g.step=1;ME=null;render();$('#lpin').focus();return}
   const p=$('#lpin').value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/\s/g,''),p2=$('#lpin2')?$('#lpin2').value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/\s/g,''):'';if(!/^\d{4}$/.test(p)){m('숫자 4자리를 입력해 주세요');return}if(!g.exists&&p!==p2){m('두 번 입력한 숫자가 다릅니다');return}
   m('불러오는 중…');ME={name:g.name,pin:p};const j=await call('login');ME.admin=!!j.admin;CFG=j.cfg||{};try{localStorage.setItem('insighter-me',JSON.stringify(ME))}catch{}load(j.rec||{});nav('cover')}
-  catch(e){ME=null;m(e.message||'연결하지 못했습니다. 잠시 후 다시 시도해 주세요')}return}
+  catch(e){ME=null;const t=e.message||'연결하지 못했습니다. 잠시 후 다시 시도해 주세요';m(/비밀번호가 맞지/.test(t)?t+'. 기억나지 않으면 운영진에게 알려 주세요.':t)}return}
  if(f==='ins'){const n=x.ins,v=$('#ia').value.trim();if(n.wait)return;if(v.length<5){msg('답변을 작성해 주세요');return}n.log.push([0,(n.nq&&n.nq[n.a.length])||INSQ[n.a.length]],[1,v]);n.a.push(v);if(n.a.length>4){await insDone(n);return}if(API){n.wait=1;render();const q=await ask('insight',ctxIns(),n.log);n.nq=n.nq||[];n.nq[n.a.length]=q||INSQ[n.a.length];n.wait=0}save();render();$('#ia')?.focus({preventScroll:true});return}
  if(f==='insave'){const n=x.ins;if(n.d.trim().length<10){msg('인사이트를 10자 이상 작성해 주세요');return}n.s=n.d.trim();save();render();return}
  if(!f||!t)return;
